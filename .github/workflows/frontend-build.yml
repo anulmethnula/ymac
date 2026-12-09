@@ -1,9 +1,9 @@
 name: Frontend build
 on:
   push:
-    branches: [elegant-site-refresh]
+    branches: [elegant-site-refresh, premium-motion-refresh]
   pull_request:
-    branches: [main, collection-refresh]
+    branches: [main, collection-refresh, elegant-site-refresh]
 permissions:
   contents: read
 jobs:
