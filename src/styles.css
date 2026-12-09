@@ -466,3 +466,20 @@
   .catalogue-hero-copy{padding-bottom:105px}
   .catalogue-page .tabs a,.catalogue-page .type-tabs button{padding-inline:12px}
 }
+
+/* Collection refresh: image-first, quiet editorial cards. */
+.collection-grid{gap:clamp(14px,1.7vw,26px)}
+.collection-grid .collection-card{height:auto;min-height:0;display:flex;flex-direction:column;background:#fff;color:#17202e;border:1px solid #e6e2dd;border-radius:16px;overflow:hidden;box-shadow:none;text-decoration:none;transition:transform .3s ease,border-color .3s ease}
+.collection-grid .collection-card::after,.collection-grid .collection-card .collection-no{display:none}
+.collection-grid .collection-photo{position:relative;aspect-ratio:4/4.5;overflow:hidden;background:#eeeae4}
+.collection-grid .collection-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 65%;z-index:auto;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.collection-grid .collection-photo .image-unavailable{height:100%}
+.collection-grid .collection-card .collection-text{position:static;padding:20px 64px 23px 22px;min-height:100px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.collection-grid .collection-card .collection-text h3{color:#17202e;font-size:clamp(20px,2.05vw,32px);line-height:1.15;letter-spacing:-.04em;margin:0;font-weight:700}
+.collection-grid .collection-card .collection-text>span{font-size:13px;font-weight:400;color:#626977}
+.collection-grid .collection-card .collection-arrow{position:absolute;bottom:29px;right:18px;width:40px;height:40px;background:#f5f2ef;color:#e91e35;border-radius:50%;transition:background .25s,color .25s,transform .25s}
+.collection-grid .collection-card:hover{transform:translateY(-3px);border-color:#e91e35}
+.collection-grid .collection-card:hover img{transform:scale(1.045)}
+.collection-grid .collection-card:hover .collection-arrow{background:#e91e35;color:white;transform:rotate(0)}
+@media(max-width:760px){.collection-grid{grid-template-columns:1fr;gap:16px}.collection-grid .collection-photo{aspect-ratio:4/4}.collection-grid .collection-card .collection-text{padding:17px 65px 19px 18px;min-height:88px}.collection-grid .collection-card .collection-arrow{bottom:24px}}
+@media(prefers-reduced-motion:reduce){.collection-grid .collection-card,.collection-grid .collection-photo img,.collection-grid .collection-arrow{transition:none!important;transform:none!important}}
