@@ -999,6 +999,24 @@
 .footer.footer .footer-contact-simple .footer-phone-line:hover{transform:none}
 @media(max-width:560px){.footer.footer .footer-contact-simple .footer-contact-line{max-width:430px}.footer-contact-line>span{flex-basis:29px;width:29px;height:29px}}
 
+/* Remove statistic accent marks */
+.stats>div:after{display:none}
+
+/* Animated 3D statistics treatment */
+.section.stats{perspective:1200px;transform-style:preserve-3d}
+.stats>div{isolation:isolate;overflow:hidden;transform-style:preserve-3d;transform:translateZ(0);box-shadow:0 10px 0 #071a2c,0 24px 38px rgba(8,27,47,.16);animation:stats-card-float 5s ease-in-out infinite;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s ease,filter .4s ease}
+.stats>div:nth-child(2){animation-delay:-1.65s}
+.stats>div:nth-child(3){animation-delay:-3.3s}
+.stats>div:after{content:'';display:block;position:absolute;z-index:-1;inset:-55%;width:auto;height:auto;border-radius:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.13) 49%,transparent 60%);opacity:.75;transform:translateX(-65%) rotate(8deg);transition:transform .85s var(--ease);pointer-events:none}
+.stats>div strong,.stats>div p,.stats>div:before{transform:translateZ(34px)}
+.stats>div strong{text-shadow:0 5px 16px rgba(0,0,0,.18)}
+.stats>div:nth-child(odd):hover{filter:brightness(1.08);box-shadow:-12px 17px 0 #071a2c,0 34px 55px rgba(8,27,47,.24);transform:translateY(-8px) rotateX(7deg) rotateY(-7deg) scale(1.025)}
+.stats>div:nth-child(even):hover{filter:brightness(1.08);box-shadow:12px 17px 0 #071a2c,0 34px 55px rgba(8,27,47,.24);transform:translateY(-8px) rotateX(7deg) rotateY(7deg) scale(1.025)}
+.stats>div:hover:after{transform:translateX(65%) rotate(8deg)}
+@keyframes stats-card-float{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media(max-width:800px){.stats>div{animation:none;box-shadow:0 7px 0 #071a2c,0 16px 28px rgba(8,27,47,.14)}.stats>div:nth-child(odd):hover,.stats>div:nth-child(even):hover{transform:translateY(-4px) scale(1.01);box-shadow:0 10px 0 #071a2c,0 22px 35px rgba(8,27,47,.2)}}
+@media(prefers-reduced-motion:reduce){.stats>div{animation:none}.stats>div:hover:after{transform:none}}
+
 /* Background video runs without an overlaid playback control. */
 .video-control{display:none!important}
 
