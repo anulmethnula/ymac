@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180" role="img" aria-labelledby="title">
+  <title id="title">Inter Fashion</title>
+  <rect width="260" height="180" rx="22" fill="#2d286f"/>
+  <g fill="#fff">
+    <text x="28" y="91" font-family="Arial, sans-serif" font-size="35" font-weight="700">INTER</text>
+    <text x="28" y="121" font-family="Arial, sans-serif" font-size="27" letter-spacing="4">FASHION</text>
+    <circle cx="190" cy="61" r="8"/>
+    <circle cx="213" cy="51" r="10"/>
+    <path d="M178 75l14-10 7 54-21-44zm23-8 13-9-2 66-11-57zm18-7 25-4-27 72 2-68z"/>
+  </g>
+</svg>

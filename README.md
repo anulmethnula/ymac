@@ -3,13 +3,22 @@
 ## Run
 Node 22.12+; `npm ci`, then `npm run dev`. Build with `npm run build`.
 
-- Frontend only. No orders, payments, admin, cart or database.
+- Catalogue storefront with a separate admin host.
 - New editorial colour system: ivory #FAF9F6, deep navy #172B4D, charcoal #17202E, warm sand #E9C898.
-- 18 verified product records and corresponding original-site photo URLs, grouped under Men, Women and Kids. Only selected safe public-facing specifications; unknown details are not invented. Product names are category labels, not invented brand/model names.
-- Original photos are currently remote thumbnails; they depend on the old site. Replace or download them at full quality before switching the domain. The collection photos and factory photo are also linked to the original site. The video remains the supplied demo; replace public/media/hero.mp4 and hero-poster.jpg. Wordmark is temporary text, not an official logo.
-- Full catalogue is not yet imported. To import an authorised WooCommerce Products CSV export (including Images and Categories), run `python scripts/import_catalogue.py products.csv` locally. The script downloads public images and outputs a static TypeScript catalogue, excluding prices, raw descriptions, and internal cost data. Review categories, size/color attributes, image permissions and photos before deployment.
+- The catalogue is seeded from the supplied WooCommerce backup. It contains 127 published products and 119 primary photos served as responsive local WebPs.
+- To regenerate the seed from a WooCommerce CSV and its matching uploads archive, install Pillow and run `python scripts/import_woocommerce_backup.py products.csv uploads.zip`. This replaces the bundled seed. An existing admin catalogue in persistent storage remains authoritative.
 - Product details can be maintained directly in src/catalogue.ts. Preserve unique IDs for distinct variants.
 - The original website exposes cost fields; do not migrate them. No raw HTML is rendered.
 
+## Hosting the admin
+
+Run `npm run build` and then `npm start` from the project root on a Node.js host. Use one server instance with a persistent writable directory for catalogue data.
+
+- Point the public host and `admin.ymacfootwear.com` at the Node service through an HTTPS reverse proxy. Preserve the incoming `Host` header. The service listens on `127.0.0.1:8080` by default. Set `BIND_HOST` and `PORT` for your hosting environment.
+- Set `ADMIN_PASSWORD` to a strong unique password in the server environment. Set `ADMIN_USER` to choose a username or use the default `admin`. Apply login rate limiting at the proxy.
+- The default admin host is `admin.ymacfootwear.com`. If hosting elsewhere, also set `ADMIN_HOST` and `ADMIN_ORIGIN` to the matching hostname and HTTPS origin.
+- Set `CATALOGUE_DATA_DIR` to an absolute path on a persistent volume and back up its `catalogue.json`. The initial catalogue comes from `src/catalogue.ts`.
+- Open the admin hostname directly and sign in on the staff page. Staff can search and filter the inventory, add categories, upload product photos, and add, edit or delete products. Back up the uploads directory along with the catalogue JSON. The public host reads saved changes automatically when the storefront opens.
+
 ## Verification
-The change is prepared on a separate branch. Production build and browser checks are still required; public images were verified through the original website, but direct network downloads were blocked in the development environment.
+Use `npm run build` to validate the storefront and verify the admin against a persistent test catalogue before hosting.
