@@ -248,7 +248,42 @@ function ProductDetail({ p }: { p: Product }) {
         </div>
       )}
       <span>Y-MAC / STYLE {p.code}</span>
-    </div><div className="detail-copy"><Eyebrow>{p.category} / {p.kind}</Eyebrow><h1>{p.name}<span>.</span></h1><p className="detail-intro">{p.description || 'Explore this style from the Y-MAC collection. Contact our team to confirm availability and specifications.'}</p><dl>{Object.entries({'Product code':p.code,Collection:p.category,Type:p.kind,Colour:p.color||'Confirm with Y-MAC','Size range':p.size||'Confirm with Y-MAC',Material:p.material||'Confirm with Y-MAC'}).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><div className="detail-actions"><LinkButton href="#/contact">Contact Y-MAC</LinkButton><WishlistButton productId={p.id} productName={p.name} detail/></div></div></div><div className="section related"><div className="section-head"><div><Eyebrow>KEEP EXPLORING</Eyebrow><h2>More from the collection<span>.</span></h2></div></div><div className="products-grid">{products.filter(x=>x.category===p.category&&x.id!==p.id).slice(0,4).map(x=><ProductCard key={x.id} p={x}/>)}</div></div></section>
+    </div>
+    <div className="detail-copy">
+      <div className="detail-product-heading">
+        <span className="detail-style">Style {p.code}</span>
+        <h1>{p.name === p.code ? `${p.category} / ${p.kind}` : p.name}</h1>
+        {p.name !== p.code && <p className="detail-category">{p.category} / {p.kind}</p>}
+      </div>
+      {p.description && <p className="detail-intro">{p.description}</p>}
+      {(p.color || p.size || p.material) && (
+        <section className="detail-specs" aria-labelledby="detail-specs-heading">
+          <h2 id="detail-specs-heading">Specifications</h2>
+          <dl>
+            {p.color && <div><dt>Colour</dt><dd>{p.color}</dd></div>}
+            {p.size && <div><dt>Sizes</dt><dd>{p.size}</dd></div>}
+            {p.material && (
+              <div className="detail-material">
+                <dt>Materials &amp; components</dt>
+                <dd>
+                  <ul className="detail-material-list">
+                    {p.material.split(/\/|\r?\n/).map(part => part.trim()).filter(Boolean).map((part, index) => (
+                      <li key={`${part}-${index}`}>{part}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </section>
+      )}
+      <div className="detail-actions">
+        <LinkButton href="#/contact">Contact Y-MAC</LinkButton>
+        <WishlistButton productId={p.id} productName={p.name} detail/>
+      </div>
+    </div>
+  </div>
+  <div className="section related"><div className="section-head"><div><Eyebrow>KEEP EXPLORING</Eyebrow><h2>More from the collection<span>.</span></h2></div></div><div className="products-grid">{products.filter(x=>x.category===p.category&&x.id!==p.id).slice(0,4).map(x=><ProductCard key={x.id} p={x}/>)}</div></div></section>
 }
 const aboutLocations=['Kotahena','Ambathale','Horana · 3 facilities','Kaduwela'];
 const aboutReasons=['End-to-end manufacturing — from design to delivery','OEM & ODM solutions — custom or ready-to-launch styles','Flexible MOQs for growing and established brands','Craftsmanship built around precision and durability','Reliable global delivery and export-ready production'];

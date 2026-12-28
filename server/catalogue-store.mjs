@@ -56,12 +56,21 @@ export function openCatalogueStore(dataDir, seed) {
 
   const listCategories = database.prepare('SELECT name FROM categories ORDER BY position');
   const listProducts = database.prepare('SELECT details FROM products ORDER BY position');
+  const load = () => ({
+    categories: listCategories.all().map(row => row.name),
+    products: listProducts.all().map(row => JSON.parse(row.details)),
+  });
   return {
-    load: () => ({
-      categories: listCategories.all().map(row => row.name),
-      products: listProducts.all().map(row => JSON.parse(row.details)),
-    }),
-    save: catalogue => transaction(() => replace(catalogue)),
+    load,
+    change: update => {
+      let catalogue;
+      transaction(() => {
+        catalogue = load();
+        update(catalogue);
+        replace(catalogue);
+      });
+      return catalogue;
+    },
     close: () => database.close(),
   };
 }

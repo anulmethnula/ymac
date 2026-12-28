@@ -1557,6 +1557,63 @@ main:has(.detail), .catalogue-page {
   background: #f8f9fc;
 }
 
+.detail .detail-copy {
+  justify-content: center;
+  gap: 22px;
+  padding: clamp(24px, 4vw, 60px);
+  background: #fff;
+}
+.detail-style {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #fff0f3;
+  color: #a8132d;
+  font-size: 12px;
+  font-weight: 750;
+}
+.detail-product-heading h1 {
+  margin: 10px 0 0;
+  font-size: clamp(28px, 3.4vw, 52px);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.detail-category { margin: 8px 0 0; color: #535b6d; }
+.detail .detail-intro { margin: 0; white-space: pre-line; }
+.detail-specs h2 {
+  margin: 0 0 10px;
+  color: var(--store-ink);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: 0;
+}
+.detail .detail-specs dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.detail .detail-specs dl > div {
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--store-border);
+  border-radius: 10px;
+  background: #f7f8fa;
+}
+.detail-specs .detail-material { grid-column: 1 / -1; }
+.detail .detail-specs dd { font-weight: 650; line-height: 1.4; }
+.detail-material-list {
+  display: grid;
+  gap: 6px 20px;
+  margin: 5px 0 0;
+  padding-inline-start: 18px;
+  list-style: disc;
+}
+.detail-material-list li::marker { color: var(--store-accent); }
+@media (min-width: 1100px) {
+  .detail-material-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.detail .detail-actions { margin: 0; }
+
 /* Phone layouts */
 @media (max-width: 620px) {
   .header-home + main .hero {

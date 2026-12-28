@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual, randomUUID, randomBytes } from 'node:crypt
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 import { openCatalogueStore } from './catalogue-store.mjs';
+import { openMysqlCatalogueStore } from './mysql-catalogue-store.mjs';
 
 const adminHost = process.env.ADMIN_HOST || 'admin.ymacfootwear.com';
 const adminOrigin = process.env.ADMIN_ORIGIN || `https://${adminHost}`;
@@ -11,7 +12,20 @@ const uploads = resolve(dataDir, 'uploads');
 const dist = resolve('dist');
 const seed = readFileSync('src/catalogue.ts', 'utf8').split('export const catalogue = ')[1].trim().replace(/;$/, '');
 const initial = { products: JSON.parse(seed), categories: ['Men', 'Women', 'Kids'] };
-const { load, save } = openCatalogueStore(dataDir, initial);
+function migrationSeed() {
+  if (existsSync(resolve(dataDir, 'catalogue.sqlite'))) {
+    const existing = openCatalogueStore(dataDir, initial);
+    try { return existing.load(); }
+    finally { existing.close(); }
+  }
+  const legacy = resolve(dataDir, 'catalogue.json');
+  return existsSync(legacy) ? JSON.parse(readFileSync(legacy, 'utf8')) : initial;
+}
+
+const store = process.env.MYSQL_URL
+  ? await openMysqlCatalogueStore(process.env.MYSQL_URL, migrationSeed)
+  : openCatalogueStore(dataDir, initial);
+class InvalidCatalogueChange extends Error {}
 const digest = value => createHash('sha256').update(value).digest();
 const expected = process.env.ADMIN_PASSWORD
   ? digest(JSON.stringify([process.env.ADMIN_USER || 'admin', process.env.ADMIN_PASSWORD]))
@@ -174,23 +188,28 @@ createServer(async (req, res) => {
         if (existsSync(photo)) return file(req, res, photo, 'private, max-age=300');
       }
       if (path === '/api/catalogue') {
-        if (req.method === 'GET') return json(res, 200, load());
+        if (req.method === 'GET') return json(res, 200, await store.load());
         if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed.' });
         let change;
         try { change = await body(req); }
         catch { return json(res, 400, { error: 'Invalid request.' }); }
-        const data = load();
-        try { update(data, change); }
-        catch (error) { return json(res, 400, { error: error.message }); }
-        save(data);
-        return json(res, 200, data);
+        try {
+          const data = await store.change(catalogue => {
+            try { update(catalogue, change); }
+            catch (error) { throw new InvalidCatalogueChange(error.message); }
+          });
+          return json(res, 200, data);
+        } catch (error) {
+          if (error instanceof InvalidCatalogueChange) return json(res, 400, { error: error.message });
+          throw error;
+        }
       }
       const files = { '/admin.js': 'admin.js' };
       if (Object.hasOwn(files, path)) return file(req, res, resolve('server', files[path]), 'no-store');
       return json(res, 404, { error: 'Not found.' });
     }
     if (!['GET', 'HEAD'].includes(req.method)) return json(res, 405, { error: 'Method not allowed.' });
-    if (path === '/api/catalogue') return json(res, 200, load());
+    if (path === '/api/catalogue') return json(res, 200, await store.load());
     const target = resolve(dist, '.' + (path === '/' ? '/index.html' : path));
     if (!target.startsWith(dist + sep) || !existsSync(target) || !statSync(target).isFile()) return json(res, 404, { error: 'Not found.' });
     return file(req, res, target, path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=300');
