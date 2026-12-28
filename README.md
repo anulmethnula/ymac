@@ -1,24 +1,54 @@
-# Y-MAC catalogue redesign
+<p align="center">
+  <img src="docs/ymac-readme-banner.png" alt="Y-MAC Footwear — Every step starts here" width="100%" />
+</p>
 
-## Run
-Node 22.12+; `npm ci`, then `npm run dev`. Build with `npm run build`.
+<p align="center">
+  <strong>A modern digital catalogue and inventory workspace for a Sri Lankan footwear brand.</strong>
+</p>
 
-- Catalogue storefront with a separate admin host.
-- New editorial colour system: ivory #FAF9F6, deep navy #172B4D, charcoal #17202E, warm sand #E9C898.
-- The SQLite catalogue is seeded from the supplied WooCommerce backup. The seed contains 127 published products and 119 primary photos served as responsive local WebPs.
-- To regenerate the seed from a WooCommerce CSV and its matching uploads archive, install Pillow and run `python scripts/import_woocommerce_backup.py products.csv uploads.zip`. This replaces the bundled seed for new databases. An existing SQLite catalogue remains authoritative.
-- Product details can be maintained directly in src/catalogue.ts. Preserve unique IDs for distinct variants.
-- The original website exposes cost fields; do not migrate them. No raw HTML is rendered.
+<p align="center">
+  <a href="https://ymacfootwear.com/"><img alt="Visit Y-MAC website" src="https://img.shields.io/badge/Explore-Website-172B4D?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
+</p>
 
-## Hosting the admin
+<p align="center">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-E9C898?style=flat-square&logo=react&logoColor=172B4D">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.8-172B4D?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-7-E9C898?style=flat-square&logo=vite&logoColor=172B4D">
+  <img alt="Node.js 22.12+" src="https://img.shields.io/badge/Node.js-22.12%2B-172B4D?style=flat-square&logo=nodedotjs&logoColor=white">
+</p>
 
-Run `npm run build` and then `npm start` from the project root on a Node.js host. Use one server instance with a persistent writable directory for catalogue data.
+---
 
-- Point the public host and `admin.ymacfootwear.com` at the Node service through an HTTPS reverse proxy. Preserve the incoming `Host` header. The service listens on `127.0.0.1:8080` by default. Set `BIND_HOST` and `PORT` for your hosting environment.
-- Set `ADMIN_PASSWORD` to a strong unique password in the server environment. Set `ADMIN_USER` to choose a username or use the default `admin`. Apply login rate limiting at the proxy.
-- The default admin host is `admin.ymacfootwear.com`. If hosting elsewhere, also set `ADMIN_HOST` and `ADMIN_ORIGIN` to the matching hostname and HTTPS origin.
-- Set `CATALOGUE_DATA_DIR` to an absolute path on a persistent volume. The server creates `catalogue.sqlite` from the existing `catalogue.json` on first start, or from `src/catalogue.ts` if there is no saved JSON. It retains the legacy JSON for recovery. Use SQLite's backup tooling or stop the server before copying the database. Back up the uploads directory as well.
-- Open the admin hostname directly and sign in on the staff page. Staff can search and filter the inventory, add categories, upload product photos, and add, edit or delete products. The public host reads saved changes automatically when the storefront opens.
+## 👟 Collections
 
-## Verification
-Use `npm run build` to validate the storefront and verify the admin against a persistent test catalogue before hosting.
+<table align="center">
+  <tr>
+    <td align="center"><img src="public/media/collections/men-editorial.webp" alt="Men's footwear" width="180"><br><strong>MEN</strong></td>
+    <td align="center"><img src="public/media/collections/women-editorial.webp" alt="Women's footwear" width="180"><br><strong>WOMEN</strong></td>
+    <td align="center"><img src="public/media/collections/kids-editorial.webp" alt="Kids' footwear" width="180"><br><strong>KIDS</strong></td>
+  </tr>
+</table>
+
+## ✨ Features
+
+- **Modern storefront** — responsive design, video hero and smooth animations
+- **Digital catalogue** — 127 seeded products, search, filters and wishlist
+- **Admin workspace** — manage products, categories and photos
+
+## ⚡ Quick start
+
+Requires Node.js 22.12+.
+
+```bash
+npm ci
+npm run dev
+```
+
+[Developer & hosting guide](docs/SETUP.md)
+
+---
+
+<p align="center">
+  <strong>Every step starts here.</strong><br>
+  Developed by <a href="https://github.com/anulmethnula">Anul Methnula</a>
+</p>
