@@ -114,6 +114,8 @@ function openProduct(product) {
     for (const name of ['id', 'name', 'code', 'category', 'kind', 'color', 'size', 'description']) {
       productForm.elements.namedItem(name).value = product[name] ?? '';
     }
+    productForm.elements.namedItem('material').value = (product.material || '')
+      .split(/\/|\r?\n/).map(part => part.trim()).filter(Boolean).join('\n');
   }
   productDialog.showModal();
   productForm.elements.namedItem('name').focus();

@@ -22,13 +22,15 @@ function migrationSeed() {
   return existsSync(legacy) ? JSON.parse(readFileSync(legacy, 'utf8')) : initial;
 }
 
+const adminUsername = process.env.ADMIN_USER || 'admin';
+const adminPassword = process.env.ADMIN_PASSWORD;
 const store = process.env.MYSQL_URL
-  ? await openMysqlCatalogueStore(process.env.MYSQL_URL, migrationSeed)
+  ? await openMysqlCatalogueStore(process.env.MYSQL_URL, migrationSeed, { username: adminUsername, password: adminPassword })
   : openCatalogueStore(dataDir, initial);
 class InvalidCatalogueChange extends Error {}
 const digest = value => createHash('sha256').update(value).digest();
-const expected = process.env.ADMIN_PASSWORD
-  ? digest(JSON.stringify([process.env.ADMIN_USER || 'admin', process.env.ADMIN_PASSWORD]))
+const expected = !store.authenticate && adminPassword
+  ? digest(JSON.stringify([adminUsername, adminPassword]))
   : null;
 const sessions = new Map();
 const sessionLifetime = 8 * 60 * 60;
@@ -50,7 +52,10 @@ async function signIn(req, res) {
   let input;
   try { input = await body(req); }
   catch { return json(res, 400, { error: 'Invalid sign-in request.' }); }
-  if (!expected || !timingSafeEqual(expected, digest(JSON.stringify([input?.username, input?.password])))) {
+  const authenticated = store.authenticate
+    ? await store.authenticate(input?.username, input?.password)
+    : expected && timingSafeEqual(expected, digest(JSON.stringify([input?.username, input?.password])));
+  if (!authenticated) {
     return json(res, 401, { error: 'Check your username and password.' });
   }
   attempts = 0;
@@ -144,6 +149,7 @@ function update(data, change) {
     color: String(input.color || '').trim().slice(0, 80),
     size: String(input.size || '').trim().slice(0, 80),
     description: String(input.description || '').trim().slice(0, 2000),
+    material: typeof input.material === 'string' ? input.material.trim().slice(0, 2000) : existing?.material,
     useCustomImage: !!upload || !!existing?.useCustomImage,
   };
   if (upload) {

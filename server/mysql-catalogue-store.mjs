@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import mysql from 'mysql2/promise';
+import { checkPassword, hashPassword } from './admin-password.mjs';
 
 async function readCatalogue(connection) {
   const [rows] = await connection.query(`
@@ -36,7 +37,7 @@ async function replaceCatalogue(connection, catalogue) {
     catalogue.products.map((product, index) => [product.id, product.category, index, JSON.stringify(product)]));
 }
 
-export async function openMysqlCatalogueStore(url, getSeed) {
+export async function openMysqlCatalogueStore(url, getSeed, initialAdmin) {
   if (new URL(url).protocol !== 'mysql:') throw new Error('MYSQL_URL must use mysql://.');
   const caFile = process.env.MYSQL_SSL_CA_FILE;
   const ssl = caFile || process.env.MYSQL_SSL === 'required'
@@ -46,25 +47,35 @@ export async function openMysqlCatalogueStore(url, getSeed) {
 
   async function lockedTransaction(work) {
     const connection = await pool.getConnection();
+    let acquired = false;
     try {
+      const [[lock]] = await connection.query("SELECT GET_LOCK(CONCAT('ymac:', LEFT(SHA2(DATABASE(), 256), 40)), 5) AS acquired");
+      if (lock.acquired !== 1) throw new Error('Could not lock the Y-MAC catalogue.');
+      acquired = true;
       await connection.beginTransaction();
-      const [[state]] = await connection.query('SELECT initialized FROM ymac_catalogue_state WHERE id = 1 FOR UPDATE');
-      const result = await work(connection, state);
-      await connection.commit();
-      return result;
-    } catch (error) {
-      await connection.rollback();
-      throw error;
+      try {
+        const result = await work(connection);
+        await connection.commit();
+        return result;
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      }
     } finally {
-      connection.release();
+      try {
+        if (acquired) await connection.query("SELECT RELEASE_LOCK(CONCAT('ymac:', LEFT(SHA2(DATABASE(), 256), 40)))");
+        connection.release();
+      } catch {
+        connection.destroy();
+      }
     }
   }
 
   try {
     await pool.query(`
-      CREATE TABLE IF NOT EXISTS ymac_catalogue_state (
-        id TINYINT PRIMARY KEY, initialized BOOLEAN NOT NULL DEFAULT FALSE
-      ) ENGINE=InnoDB
+      CREATE TABLE IF NOT EXISTS ymac_users (
+        username VARCHAR(80) PRIMARY KEY, password_hash VARCHAR(200) NOT NULL
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin
     `);
     await pool.query(`
       CREATE TABLE IF NOT EXISTS ymac_categories (
@@ -78,11 +89,14 @@ export async function openMysqlCatalogueStore(url, getSeed) {
         FOREIGN KEY (category) REFERENCES ymac_categories(name)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin
     `);
-    await pool.query('INSERT IGNORE INTO ymac_catalogue_state (id, initialized) VALUES (1, FALSE)');
-    await lockedTransaction(async (connection, state) => {
-      if (state.initialized) return;
-      await replaceCatalogue(connection, getSeed());
-      await connection.query('UPDATE ymac_catalogue_state SET initialized = TRUE WHERE id = 1');
+    await lockedTransaction(async connection => {
+      const [categories] = await connection.query('SELECT 1 FROM ymac_categories LIMIT 1');
+      if (!categories.length) await replaceCatalogue(connection, getSeed());
+      const [users] = await connection.query('SELECT 1 FROM ymac_users LIMIT 1');
+      if (!users.length && initialAdmin?.password) {
+        await connection.execute('INSERT INTO ymac_users (username, password_hash) VALUES (?, ?)',
+          [initialAdmin.username, await hashPassword(initialAdmin.password)]);
+      }
     });
   } catch (error) {
     await pool.end();
@@ -90,6 +104,22 @@ export async function openMysqlCatalogueStore(url, getSeed) {
   }
 
   return {
+    async authenticate(username, password) {
+      if (typeof username !== 'string' || typeof password !== 'string' || username.length > 80 || password.length > 1024) return false;
+      const [[user]] = await pool.execute('SELECT password_hash FROM ymac_users WHERE username = ?', [username]);
+      return checkPassword(password, user?.password_hash);
+    },
+    async setAdminPassword(username, password) {
+      if (!username?.trim() || username.length > 80 || typeof password !== 'string' || password.length < 12 || password.length > 1024) {
+        throw new Error('Use a username up to 80 characters and a password of at least 12 characters.');
+      }
+      const hash = await hashPassword(password);
+      await pool.execute(
+        'INSERT INTO ymac_users (username, password_hash) VALUES (?, ?) ON DUPLICATE KEY UPDATE password_hash = ?',
+        [username.trim(), hash, hash],
+      );
+    },
+    close: () => pool.end(),
     load: () => readCatalogue(pool),
     change: update => lockedTransaction(async connection => {
       const catalogue = await readCatalogue(connection);
