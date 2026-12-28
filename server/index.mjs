@@ -1,17 +1,17 @@
 import { createServer } from 'node:http';
 import { createHash, timingSafeEqual, randomUUID, randomBytes } from 'node:crypto';
-import { createReadStream, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
+import { openCatalogueStore } from './catalogue-store.mjs';
 
 const adminHost = process.env.ADMIN_HOST || 'admin.ymacfootwear.com';
 const adminOrigin = process.env.ADMIN_ORIGIN || `https://${adminHost}`;
 const dataDir = resolve(process.env.CATALOGUE_DATA_DIR || '.catalogue-data');
-const dataFile = resolve(dataDir, 'catalogue.json');
 const uploads = resolve(dataDir, 'uploads');
 const dist = resolve('dist');
 const seed = readFileSync('src/catalogue.ts', 'utf8').split('export const catalogue = ')[1].trim().replace(/;$/, '');
 const initial = { products: JSON.parse(seed), categories: ['Men', 'Women', 'Kids'] };
-const load = () => existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, 'utf8')) : structuredClone(initial);
+const { load, save } = openCatalogueStore(dataDir, initial);
 const digest = value => createHash('sha256').update(value).digest();
 const expected = process.env.ADMIN_PASSWORD
   ? digest(JSON.stringify([process.env.ADMIN_USER || 'admin', process.env.ADMIN_PASSWORD]))
@@ -182,9 +182,7 @@ createServer(async (req, res) => {
         const data = load();
         try { update(data, change); }
         catch (error) { return json(res, 400, { error: error.message }); }
-        mkdirSync(dataDir, { recursive: true });
-        writeFileSync(dataFile + '.tmp', JSON.stringify(data), { mode: 0o600 });
-        renameSync(dataFile + '.tmp', dataFile);
+        save(data);
         return json(res, 200, data);
       }
       const files = { '/admin.js': 'admin.js' };
