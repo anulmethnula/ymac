@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Inventory | Y-MAC</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <header class="topbar"><div><strong>Y-MAC <span>Inventory</span></strong><button id="sign-out" class="secondary">Sign out</button></div></header>
+  <main class="workspace">
+    <div class="page-heading">
+      <div><h1>Products</h1><p id="total">Loading catalogue…</p></div>
+      <div class="actions"><button id="manage-categories" class="secondary">Categories</button><button id="add-product">+ Add product</button></div>
+    </div>
+    <p id="status" role="status"></p>
+    <section class="inventory" aria-label="Product inventory">
+      <div class="filters">
+        <label>Search products<input id="search" type="search" placeholder="Search by name or code"></label>
+        <label>Category<select id="category-filter"></select></label>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Product</th><th scope="col">Code</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Action</th></tr></thead>
+          <tbody id="products"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <dialog id="product-dialog" aria-labelledby="product-title">
+    <div class="dialog-head"><h2 id="product-title">Add product</h2><button type="button" class="secondary" data-close>Close</button></div>
+    <form id="product-form">
+      <input type="hidden" name="id">
+      <div class="editor-details">
+      <label>Product name<input name="name" required maxlength="100"></label>
+      <div class="fields">
+        <label>Product code<input name="code" required maxlength="40"></label>
+        <label>Category<select name="category" required></select></label>
+        <label>Type<select name="kind" required><option>Shoes</option><option>Sandals</option><option>Slippers</option></select></label>
+        <label>Colour<input name="color" maxlength="80"></label>
+      </div>
+      <label>Sizes<input name="size" maxlength="80"></label>
+      <label>Description<textarea name="description" rows="3" maxlength="2000"></textarea></label>
+      </div>
+      <div class="editor-photo">
+        <label>Product photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="photo-stage"><img id="photo-preview" class="photo-preview" alt="Product photo preview" hidden><span id="photo-placeholder">Photo preview</span></div>
+      </div>
+      <div class="editor-footer">
+        <p class="form-status" role="status"></p>
+        <button>Save product</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <div class="dialog-head"><h2 id="delete-title">Delete product?</h2><button type="button" class="secondary" data-close>Cancel</button></div>
+    <form id="delete-form">
+      <p id="delete-message"></p>
+      <p class="form-status" role="status"></p>
+      <button class="danger">Delete product</button>
+    </form>
+  </dialog>
+  <dialog id="category-dialog" aria-labelledby="category-title">
+    <div class="dialog-head"><h2 id="category-title">Categories</h2><button type="button" class="secondary" data-close>Close</button></div>
+    <ul id="category-list"></ul>
+    <form id="category-form">
+      <label>New category<input name="name" required maxlength="40"></label>
+      <p class="form-status" role="status"></p>
+      <button>Add category</button>
+    </form>
+  </dialog>
+</body>
+</html>
