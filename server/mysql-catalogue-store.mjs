@@ -105,19 +105,31 @@ export async function openMysqlCatalogueStore(url, getSeed, initialAdmin) {
 
   return {
     async authenticate(username, password) {
-      if (typeof username !== 'string' || typeof password !== 'string' || username.length > 80 || password.length > 1024) return false;
+      if (typeof username !== 'string' || typeof password !== 'string' || username.length > 80 || !password.length) return false;
       const [[user]] = await pool.execute('SELECT password_hash FROM ymac_users WHERE username = ?', [username]);
       return checkPassword(password, user?.password_hash);
     },
     async setAdminPassword(username, password) {
-      if (!username?.trim() || username.length > 80 || typeof password !== 'string' || password.length < 12 || password.length > 1024) {
-        throw new Error('Use a username up to 80 characters and a password of at least 12 characters.');
+      if (!username?.trim() || username.length > 80 || typeof password !== 'string' || !password.length) {
+        throw new Error('Enter a username up to 80 characters and a password.');
       }
       const hash = await hashPassword(password);
       await pool.execute(
         'INSERT INTO ymac_users (username, password_hash) VALUES (?, ?) ON DUPLICATE KEY UPDATE password_hash = ?',
         [username.trim(), hash, hash],
       );
+    },
+    async changePassword(username, currentPassword, newPassword) {
+      if (typeof currentPassword !== 'string' ||
+          typeof newPassword !== 'string' || !newPassword.length) return false;
+      const [[user]] = await pool.execute('SELECT password_hash FROM ymac_users WHERE username = ?', [username]);
+      if (!await checkPassword(currentPassword, user?.password_hash)) return false;
+      const updated = await hashPassword(newPassword);
+      const [result] = await pool.execute(
+        'UPDATE ymac_users SET password_hash = ? WHERE username = ? AND password_hash = ?',
+        [updated, username, user.password_hash],
+      );
+      return result.affectedRows === 1;
     },
     close: () => pool.end(),
     load: () => readCatalogue(pool),

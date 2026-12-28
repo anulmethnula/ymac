@@ -25,7 +25,10 @@ The first MySQL startup creates the initial staff account from
 `ADMIN_USER` and `ADMIN_PASSWORD` if the users table is empty. It stores a
 salted password hash. To add a staff account or reset an existing account,
 provide its `ADMIN_USER` and new `ADMIN_PASSWORD` in the private environment
-alongside `MYSQL_URL` and run `node scripts/set-admin-password.mjs`.
+alongside `MYSQL_URL` and run `node scripts/set-admin-password.mjs`. Restart
+the admin service after a recovery reset to invalidate existing sessions.
+Signed-in staff can use **Change password** in the admin header and supply
+their current password.
 
 ## Carry across local catalogue changes
 

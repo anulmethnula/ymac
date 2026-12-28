@@ -9,7 +9,7 @@
   <script type="module" src="/admin.js"></script>
 </head>
 <body>
-  <header class="topbar"><div><strong>Y-MAC <span>Inventory</span></strong><button id="sign-out" class="secondary">Sign out</button></div></header>
+  <header class="topbar"><div><strong>Y-MAC <span>Inventory</span></strong><div class="account-actions"><button id="change-password" class="secondary" hidden>Change password</button><button id="sign-out" class="secondary">Sign out</button></div></div></header>
   <main class="workspace">
     <div class="page-heading">
       <div><h1>Products</h1><p id="total">Loading catalogue…</p></div>
@@ -29,6 +29,16 @@
       </div>
     </section>
   </main>
+  <dialog id="password-dialog" aria-labelledby="password-title">
+    <div class="dialog-head"><h2 id="password-title">Change password</h2><button type="button" class="secondary" data-close>Close</button></div>
+    <form id="password-form">
+      <label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+      <label>New password<input name="newPassword" type="password" autocomplete="new-password" required></label>
+      <label>Confirm new password<input name="confirmation" type="password" autocomplete="new-password" required></label>
+      <p class="form-status" role="status"></p>
+      <button>Save new password</button>
+    </form>
+  </dialog>
   <dialog id="product-dialog" aria-labelledby="product-title">
     <div class="dialog-head"><h2 id="product-title">Add product</h2><button type="button" class="secondary" data-close>Close</button></div>
     <form id="product-form">

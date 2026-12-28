@@ -59,9 +59,9 @@ async function signIn(req, res) {
     return json(res, 401, { error: 'Check your username and password.' });
   }
   attempts = 0;
-  for (const [token, expires] of sessions) if (expires <= now) sessions.delete(token);
+  for (const [token, session] of sessions) if (session.expires <= now) sessions.delete(token);
   const token = randomBytes(32).toString('hex');
-  sessions.set(token, now + sessionLifetime * 1000);
+  sessions.set(token, { username: input.username, expires: now + sessionLifetime * 1000 });
   res.setHeader('Set-Cookie', sessionCookie(token, sessionLifetime));
   return json(res, 200, { ok: true });
 }
@@ -179,11 +179,30 @@ createServer(async (req, res) => {
       }
       if (path === '/api/login' && req.method === 'POST') return signIn(req, res);
       const token = /(?:^|;\s*)ymac_admin=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
-      const signedIn = token && (sessions.get(token) || 0) > Date.now();
+      const session = token && sessions.get(token);
+      const signedIn = session && session.expires > Date.now();
       if (path === '/' && req.method === 'GET') {
         return file(req, res, resolve('server', signedIn ? 'admin.html' : 'login.html'), 'no-store');
       }
       if (!signedIn) return json(res, 401, { error: 'Admin sign-in required.' });
+      if (path === '/api/account' && req.method === 'GET') {
+        return json(res, 200, { canChangePassword: !!store.changePassword });
+      }
+      if (path === '/api/password' && req.method === 'POST') {
+        if (!store.changePassword) return json(res, 409, { error: 'Update the server password setting for this preview.' });
+        let input;
+        try { input = await body(req); }
+        catch { return json(res, 400, { error: 'Invalid password request.' }); }
+        if (typeof input?.newPassword !== 'string' || !input.newPassword.length) {
+          return json(res, 400, { error: 'Enter a new password.' });
+        }
+        if (!await store.changePassword(session.username, input.currentPassword, input.newPassword)) {
+          return json(res, 400, { error: 'Check your current password and try again.' });
+        }
+        for (const [key, active] of sessions) if (active.username === session.username) sessions.delete(key);
+        res.setHeader('Set-Cookie', sessionCookie('', 0));
+        return json(res, 200, { ok: true });
+      }
       if (path === '/api/logout' && req.method === 'POST') {
         sessions.delete(token);
         res.setHeader('Set-Cookie', sessionCookie('', 0));

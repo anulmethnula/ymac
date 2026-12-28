@@ -24,6 +24,11 @@ form { gap: 15px; }
 .topbar > div { min-height: 68px; }
 .topbar strong { font-size: 21px; }
 .topbar span { color: #c6d7eb; font-size: 14px; margin-left: 8px; }
+.account-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.account-actions button { padding-inline: 10px; }
+.password-help { margin-top: 16px; font-size: 14px; }
+.password-help summary { cursor: pointer; font-weight: 650; }
+.password-help p { margin-top: 8px; color: #526477; }
 .workspace { padding-block: 32px 48px; }
 #total { color: #53677c; margin-top: 3px; }
 #status { padding-block: 8px; }
@@ -51,6 +56,22 @@ dialog::backdrop { background: #091f39a8; }
 .login-brand p { color: #d8e5f2; }
 .login-card { padding: clamp(24px, 5vw, 44px); background: #fff; }
 .login-card h1 { font-size: 29px; margin-bottom: 20px; }
+.password-field { display: grid; gap: 7px; }
+.password-input { position: relative; }
+.password-input input { padding-inline-end: 52px; }
+.password-toggle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #526477;
+}
+.password-eye-slash { visibility: hidden; }
+.password-toggle.is-visible .password-eye-slash { visibility: visible; }
 #product-dialog { width: min(900px, calc(100% - 32px)); padding: 0; }
 #product-dialog .dialog-head { position: sticky; top: 0; z-index: 1; margin: 0; padding: 16px 22px; border-bottom: 1px solid #e7ecf2; background: #fff; }
 #product-form { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; padding: 16px 22px 0; }

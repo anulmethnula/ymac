@@ -5,6 +5,9 @@ const categoryForm = document.querySelector('#category-form');
 const deleteDialog = document.querySelector('#delete-dialog');
 const deleteForm = document.querySelector('#delete-form');
 const photoInput = productForm.elements.namedItem('photo');
+const passwordDialog = document.querySelector('#password-dialog');
+const passwordForm = document.querySelector('#password-form');
+const passwordButton = document.querySelector('#change-password');
 const preview = document.querySelector('#photo-preview');
 const search = document.querySelector('#search');
 const filter = document.querySelector('#category-filter');
@@ -176,6 +179,31 @@ filter.addEventListener('change', () => { if (catalogue) renderProducts(); });
 document.querySelector('#add-product').addEventListener('click', () => { if (catalogue) openProduct(); });
 document.querySelector('#manage-categories').addEventListener('click', () => { if (catalogue) categoryDialog.showModal(); });
 document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+passwordButton.addEventListener('click', () => {
+  passwordForm.reset();
+  passwordForm.querySelector('.form-status').textContent = '';
+  passwordDialog.showModal();
+});
+passwordDialog.addEventListener('close', () => passwordForm.reset());
+passwordForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const feedback = passwordForm.querySelector('.form-status');
+  const button = passwordForm.querySelector('button');
+  const { currentPassword, newPassword, confirmation } = Object.fromEntries(new FormData(passwordForm));
+  if (newPassword !== confirmation) {
+    feedback.textContent = 'The new passwords do not match.';
+    return;
+  }
+  button.disabled = true;
+  feedback.textContent = 'Saving…';
+  try {
+    await request('/api/password', { currentPassword, newPassword });
+    window.location.reload();
+  } catch (error) {
+    feedback.textContent = error.message;
+    button.disabled = false;
+  }
+});
 document.querySelector('#sign-out').addEventListener('click', async () => {
   try {
     await request('/api/logout', {});
@@ -219,6 +247,8 @@ deleteForm.addEventListener('submit', event => {
 try {
   catalogue = await request('/api/catalogue');
   render();
+  const account = await request('/api/account');
+  passwordButton.hidden = !account.canChangePassword;
 } catch (error) {
   status.textContent = error.message;
 }
